@@ -9,6 +9,7 @@ import {
 } from "./class-roster";
 
 type StaffClassDetialsPageProps = {
+    searchParams: Promise<{ from?: string | string[] }>;
     params: Promise<{
         classId: string;
     }>;
@@ -158,6 +159,7 @@ function formatBlockDesignation(
 
 export default async function StaffClassDetailsPage({
     params,
+    searchParams,
 }: StaffClassDetialsPageProps) {
     const { classId } = await params;
     const { supabase, profile } = await requireStaff();
@@ -301,6 +303,10 @@ export default async function StaffClassDetailsPage({
     });
 
     const teacher = teacherResult.data;
+    const { from } = await searchParams;
+    const schoolProfileHref = from === "school-profile" && liaClass.school_id
+        ? `/schools/${liaClass.school_id}`
+        : null;
 
     return (
         <main className="min-h-screen bg-[#f8f4f4] text-zinc-950">
@@ -309,10 +315,10 @@ export default async function StaffClassDetailsPage({
             <section className="min-h-screen px-4 py-6 sm:px-6 lg:ml-52 lg:px-8">
                 <div className="mx-auto max-w-7xl">
                     <Link
-                        href="/classes"
+                        href={schoolProfileHref ?? "/classes"}
                         className="text-sm font-semibold text-[#c8102e] hover:text-[#a70d25]"
                     >
-                        Back to classes
+                        {schoolProfileHref ? "Back to School Profile" : "Back to classes"}
                     </Link>
 
                     <header className="mt-5">

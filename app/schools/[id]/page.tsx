@@ -444,7 +444,7 @@ export default async function SchoolProfilePage({
                                                     </td>
                                                     <td className='px-4 py-4'>
                                                         <Link
-                                                            href={`/classes/${liaClass.id}`}
+                                                            href={`/classes/${liaClass.id}?from=school-profile`}
                                                             className='font-semibold text-[#c8102e] hover:text-[#a70d25]'
                                                         >
                                                             {liaClass.name}
