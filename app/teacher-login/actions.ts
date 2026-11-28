@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { escapeHtml, renderBrandedEmail, sendEmail } from "@/utils/email";
+import { getTeacherRosterReturnPath, teacherLoginReturnCookie } from "@/utils/teacher-login-return";
 import {
     findPortalAccountByEmail,
     findPortalAccountByProfileId,
@@ -38,16 +39,17 @@ async function setPendingEmailCookie(email: string) {
     });
 }
 
-async function requestCodeForEmail(email: string, isResend: boolean) {
+async function requestCodeForEmail(email: string, isResend: boolean, returnPath: string | null) {
+    const returnQuery = returnPath ? `&next=${encodeURIComponent(returnPath)}` : "";
     const admin = createAdminClient();
     const account = await findPortalAccountByEmail(email);
 
     if (!account || account.status !== "active") {
-        redirect("/teacher-login?error=access-unavailable");
+        redirect(`/teacher-login?error=access-unavailable${returnQuery}`);
     }
     if (!isActivePortalAccount(account)) {
         await setPendingEmailCookie(email);
-        redirect("/teacher-login?error=activation-required");
+        redirect(`/teacher-login?error=activation-required${returnQuery}`);
     }
 
     const cooldownStart = new Date(
@@ -117,7 +119,7 @@ async function requestCodeForEmail(email: string, isResend: boolean) {
                 error.code === "over_email_send_rate_limit"
                     ? "code-rate-limited"
                     : "code-send-failed"
-            }`,
+            }${returnQuery}`,
         );
     }
 
@@ -128,7 +130,20 @@ async function requestCodeForEmail(email: string, isResend: boolean) {
 export async function requestTeacherCode(formData: FormData) {
     const email = String(formData.get("email") ?? "").trim().toLowerCase();
     if (!email) redirect("/teacher-login?error=email-required");
-    return requestCodeForEmail(email, false);
+    const returnPath = getTeacherRosterReturnPath(formData.get("next"));
+    const cookieStore = await cookies();
+    if (returnPath) {
+        cookieStore.set(teacherLoginReturnCookie, returnPath, {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: process.env.NODE_ENV === "production",
+            path: "/teacher-login",
+            maxAge: 10 * 60,
+        });
+    } else {
+        cookieStore.set(teacherLoginReturnCookie, "", { path: "/teacher-login", maxAge: 0 });
+    }
+    return requestCodeForEmail(email, false, returnPath);
 }
 
 export async function resendTeacherCode() {
@@ -137,7 +152,8 @@ export async function resendTeacherCode() {
         ?.value.trim()
         .toLowerCase();
     if (!email) redirect("/teacher-login?error=email-required");
-    return requestCodeForEmail(email, true);
+    const returnPath = getTeacherRosterReturnPath((await cookies()).get(teacherLoginReturnCookie)?.value);
+    return requestCodeForEmail(email, true, returnPath);
 }
 
 // Teacher accounts retain their existing self-service activation behavior.
@@ -300,5 +316,7 @@ export async function verifyTeacherCode(formData: FormData) {
     }
 
     cookieStore.delete(pendingPortalEmailCookie);
-    redirect(getPortalAccountHomePath(account));
+    const returnPath = getTeacherRosterReturnPath(cookieStore.get(teacherLoginReturnCookie)?.value);
+    cookieStore.set(teacherLoginReturnCookie, "", { path: "/teacher-login", maxAge: 0 });
+    redirect((account.kind === "teacher" && returnPath) || getPortalAccountHomePath(account));
 }

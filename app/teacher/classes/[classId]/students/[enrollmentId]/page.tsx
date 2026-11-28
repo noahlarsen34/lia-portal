@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnrollmentHistory } from "./enrollment-history";
 import { notFound } from "next/navigation";
 import { requireClassViewer } from "@/utils/role-guards";
 import { formatStudentTier } from "@/utils/student-tier";
@@ -186,6 +187,8 @@ export default async function StudentProfilePage({
                 </div>
                 {!access.isPrimaryTeacher ? <ReadOnlyBanner role={access.role} /> : null}
             </header>
+
+            <EnrollmentHistory studentId={student.id} viewerId={profile.id} />
 
             <section className="mt-5 grid gap-5 lg:grid-cols-2">
                 <section className="rounded-md border border-red-100 bg-white p-5 shadow-sm sm:p-6">

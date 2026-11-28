@@ -9,11 +9,13 @@ import {
     resendTeacherActivation,
 } from "./actions";
 import { pendingPortalEmailCookie } from "@/utils/portal-account";
+import { getTeacherRosterReturnPath } from "@/utils/teacher-login-return";
 
 type TeacherLoginPageProps = {
     searchParams: Promise<{
         error?: string;
         notice?: string;
+        next?: string;
     }>;
 };
 
@@ -48,7 +50,8 @@ function maskEmail(email: string) {
 export default async function TeacherLoginPage({
     searchParams,
 }: TeacherLoginPageProps) {
-    const { error, notice } = await searchParams;
+    const { error, notice, next } = await searchParams;
+    const returnPath = getTeacherRosterReturnPath(next);
     const errorMessage = error
         ? errorMessages[error] ??
             "Something went wrong. Please try again."
@@ -77,7 +80,7 @@ export default async function TeacherLoginPage({
             .eq("id", user.id)
             .maybeSingle();
         
-        redirect(getHomePathForRole(profile?.role));
+        redirect((profile?.role === "teacher" && returnPath) || getHomePathForRole(profile?.role));
     }
 
     return (
@@ -156,6 +159,7 @@ export default async function TeacherLoginPage({
                     action={requestTeacherCode}
                     className="space-y-5"
                 >
+                    {returnPath ? <input type="hidden" name="next" value={returnPath} /> : null}
                     <label className="block">
                         <span className="text-sm font-medium text-zinc-800">
                             Email address

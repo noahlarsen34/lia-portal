@@ -8,6 +8,7 @@ import { toLeadershipOptionValue } from "@/utils/class-leadership-options";
 import { getClassAccess } from "@/utils/class-access";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { ReadOnlyBanner } from "../read-only-banner";
+import { TransferPanel } from "./transfer-panel";
 
 type StudentsPageProps = {
     params: Promise<{
@@ -15,6 +16,7 @@ type StudentsPageProps = {
     }>;
     searchParams: Promise<{
         error?: string;
+        transfer?: string;
     }>;
 };
 
@@ -57,7 +59,7 @@ export default async function StudentsPage({
     searchParams,
 }: StudentsPageProps) {
     const { classId } = await params;
-    const { error } = await searchParams;
+    const { error, transfer } = await searchParams;
     const { profile } = await requireClassViewer();
     const access = await getClassAccess(classId, profile.id);
 
@@ -67,7 +69,7 @@ export default async function StudentsPage({
 
     const { data: liaClass } = await supabase
         .from("lia_classes")
-        .select("id, name")
+        .select("id, name, school_id")
         .eq("id", classId)
         .maybeSingle();
 
@@ -143,6 +145,10 @@ export default async function StudentsPage({
                 </div>
 
                 {!access.isPrimaryTeacher ? <ReadOnlyBanner role={access.role} /> : null}
+
+                {access.isPrimaryTeacher && liaClass.school_id ? (
+                    <TransferPanel classId={classId} schoolId={liaClass.school_id} teacherId={profile.id} result={transfer} />
+                ) : null}
 
                 {error ? (
                     <div className="mt-5 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
