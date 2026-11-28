@@ -84,12 +84,15 @@ export default async function NewTeacherClassPage({
                             <span className="text-sm font-medium text-zinc-800">
                                 School Year
                             </span>
-                            <input
+                            <select
                                 name="school_year"
                                 required
-                                placeholder="2026-2027"
+                                defaultValue="2026-2027"
                                 className="mt-2 h-11 w-full rounded-md border border-zinc-300 px-3 text-sm outline-none focus:border-[#c4122f] focus:ring-4 focus:ring-red-100"
-                            />
+                            >
+                                <option value="2026-2027">2026-2027</option>
+                                <option value="2027-2028">2027-2028</option>
+                            </select>
                         </label>
 
                         <label className="block">
