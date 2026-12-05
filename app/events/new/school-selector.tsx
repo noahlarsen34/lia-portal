@@ -6,6 +6,7 @@ export type EventSchoolOption = {
     id: string;
     name: string;
     state: string | null;
+    region: string | null;
 };
 
 type SchoolSelectorProps = {
@@ -19,6 +20,7 @@ const ALL_STATES = "all";
 export function SchoolSelector({ schools, initalAllSchools = false, initalSelectedSchoolIds = [], }: SchoolSelectorProps) {
     const [allSchools, setAllSchools] = useState(initalAllSchools);
     const [selectedState, setSelectedState] = useState(ALL_STATES);
+    const [selectedRegion, setSelectedRegion] = useState("");
     const [search, setSearch] = useState("");
     const [selectedSchoolIds, setSelectedSchoolIds] = useState<Set<string>>(
         () => new Set(initalSelectedSchoolIds),
@@ -36,29 +38,32 @@ export function SchoolSelector({ schools, initalAllSchools = false, initalSelect
         [schools],
     );
 
-    const schoolsInSelectedState = useMemo(
+    const showRegion = selectedState === "Utah" || selectedState === "Florida";
+    const areaLabel = selectedRegion ? `${selectedState} (${selectedRegion})` : selectedState;
+    const schoolsInSelectedArea = useMemo(
         () =>
             selectedState === ALL_STATES
                 ? schools
                 : schools.filter(
-                      (school) => school.state === selectedState,
+                      (school) => school.state?.trim() === selectedState &&
+                          (!selectedRegion || school.region?.trim().toLowerCase() === selectedRegion.toLowerCase()),
                   ),
-        [schools, selectedState],
+        [schools, selectedState, selectedRegion],
     );
 
     const visibleSchools = useMemo(() => {
         const normalizedSearch = search.trim().toLowerCase();
 
         if (!normalizedSearch) {
-            return schoolsInSelectedState;
+            return schoolsInSelectedArea;
         }
 
-        return schoolsInSelectedState.filter((school) =>
+        return schoolsInSelectedArea.filter((school) =>
             school.name.toLowerCase().includes(normalizedSearch),
         );
-    }, [schoolsInSelectedState, search]);
+    }, [schoolsInSelectedArea, search]);
 
-    const selectedInStateCount = schoolsInSelectedState.filter((school) =>
+    const selectedInAreaCount = schoolsInSelectedArea.filter((school) =>
         selectedSchoolIds.has(school.id),
     ).length;
 
@@ -76,7 +81,7 @@ export function SchoolSelector({ schools, initalAllSchools = false, initalSelect
         });
     }
 
-    function selectCurrentState() {
+    function selectCurrentArea() {
         if (selectedState === ALL_STATES) {
             return;
         }
@@ -84,7 +89,7 @@ export function SchoolSelector({ schools, initalAllSchools = false, initalSelect
         setSelectedSchoolIds((current) => {
             const next = new Set(current);
 
-            for (const school of schoolsInSelectedState) {
+            for (const school of schoolsInSelectedArea) {
                 next.add(school.id);
             }
 
@@ -92,15 +97,10 @@ export function SchoolSelector({ schools, initalAllSchools = false, initalSelect
         });
     }
 
-    function clearCurrentState() {
+    function clearCurrentArea() {
         setSelectedSchoolIds((current) => {
             const next = new Set(current);
-            const schoolsToClear =
-                selectedState === ALL_STATES
-                    ? schools
-                    : schoolsInSelectedState;
-
-            for (const school of schoolsToClear) {
+            for (const school of schoolsInSelectedArea) {
                 next.delete(school.id);
             }
 
@@ -166,7 +166,7 @@ export function SchoolSelector({ schools, initalAllSchools = false, initalSelect
                 }
                 aria-disabled={allSchools}
             >
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className={showRegion ? "grid gap-4 sm:grid-cols-3" : "grid gap-4 sm:grid-cols-2"}>
                     <label className="block">
                         <span className="text-sm font-semibold text-zinc-700">
                             Filter by state
@@ -175,6 +175,7 @@ export function SchoolSelector({ schools, initalAllSchools = false, initalSelect
                             value={selectedState}
                             onChange={(event) => {
                                 setSelectedState(event.target.value);
+                                setSelectedRegion("");
                                 setSearch("");
                             }}
                             disabled={allSchools}
@@ -188,6 +189,23 @@ export function SchoolSelector({ schools, initalAllSchools = false, initalSelect
                             ))}
                         </select>
                     </label>
+
+                    {showRegion ? (
+                        <label className="block">
+                            <span className="text-sm font-semibold text-zinc-700">Filter by region</span>
+                            <select
+                                value={selectedRegion}
+                                onChange={(event) => setSelectedRegion(event.target.value)}
+                                disabled={allSchools}
+                                className="mt-2 h-11 w-full rounded-md border border-zinc-300 bg-white px-3 text-sm outline-none focus:border-[#c8102e] focus:ring-4 focus:ring-red-100"
+                            >
+                                <option value="">All regions</option>
+                                <option value="North">North</option>
+                                <option value="Central">Central</option>
+                                <option value="South">South</option>
+                            </select>
+                        </label>
+                    ) : null}
 
                     <label className="block">
                         <span className="text-sm font-semibold text-zinc-700">
@@ -208,34 +226,34 @@ export function SchoolSelector({ schools, initalAllSchools = false, initalSelect
                     <p className="text-sm text-zinc-600">
                         {selectedState === ALL_STATES
                             ? `${schools.length} active schools across all states`
-                            : `${selectedInStateCount} of ${schoolsInSelectedState.length} ${selectedState} schools selected`}
+                            : `${selectedInAreaCount} of ${schoolsInSelectedArea.length} schools selected in ${areaLabel}`}
                     </p>
 
                     <div className="flex flex-wrap gap-2">
                         <button
                             type="button"
-                            onClick={selectCurrentState}
+                            onClick={selectCurrentArea}
                             disabled={
-                                allSchools || selectedState === ALL_STATES
+                                allSchools || selectedState === ALL_STATES || schoolsInSelectedArea.length === 0
                             }
                             className="inline-flex h-9 items-center justify-center rounded-md border border-[#c8102e] bg-white px-3 text-xs font-semibold text-[#c8102e] hover:bg-red-50 disabled:cursor-not-allowed disabled:border-zinc-200 disabled:text-zinc-400"
                         >
                             {selectedState === ALL_STATES
                                 ? "Choose a state to select all"
-                                : `Select all ${schoolsInSelectedState.length} in ${selectedState}`}
+                                : `Select all ${schoolsInSelectedArea.length} in ${areaLabel}`}
                         </button>
 
                         <button
                             type="button"
-                            onClick={clearCurrentState}
+                            onClick={clearCurrentArea}
                             disabled={
-                                allSchools || selectedSchoolIds.size === 0
+                                allSchools || selectedInAreaCount === 0
                             }
                             className="inline-flex h-9 items-center justify-center rounded-md border border-zinc-300 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-zinc-100 disabled:cursor-not-allowed disabled:text-zinc-400"
                         >
                             {selectedState === ALL_STATES
                                 ? "Clear all selections"
-                                : `Clear ${selectedState}`}
+                                : `Clear ${areaLabel}`}
                         </button>
                     </div>
                 </div>
@@ -267,7 +285,7 @@ export function SchoolSelector({ schools, initalAllSchools = false, initalSelect
 
                     {visibleSchools.length === 0 ? (
                         <p className="px-4 py-8 text-center text-sm text-zinc-500">
-                            No schools match this state and search.
+                            No schools match these filters.
                         </p>
                     ) : null}
                 </div>

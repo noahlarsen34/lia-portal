@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { isEventCalendarDate, isValidRegistrationDeadline } from "@/utils/events/registration-deadline";
 import { requireAdmin } from "@/utils/role-guards";
 import { uploadEventBanner } from "@/utils/events/upload-event-banner";
 import { isSupportedEventTimezone } from "@/utils/timezones";
@@ -14,10 +14,6 @@ const EVENT_TYPES = new Set([
 ]);
 
 
-function redirectWithError(error: string): never {
-    redirect(`/events/new?error=${error}`);
-}
-
 export async function createEvent(formData: FormData) {
     const { supabase, profile } = await requireAdmin();
 
@@ -27,7 +23,7 @@ export async function createEvent(formData: FormData) {
     ).trim();
 
     if (!EVENT_TYPES.has(eventType)) {
-        redirectWithError("invalid-event-type");
+        return "invalid-event-type";
     }
 
     const description = String(
@@ -103,30 +99,29 @@ export async function createEvent(formData: FormData) {
     );
 
     if (!name || !eventDate || !locationName) {
-        redirectWithError("missing-fields");
+        return "missing-fields";
     }
 
     if (name.length > 200) {
-        redirectWithError("name-too-long");
+        return "name-too-long";
     }
 
     if (description.length > 10000) {
-        redirectWithError("description-too-long");
+        return "description-too-long";
     }
 
     if (endTime && startTime && endTime <= startTime) {
-        redirectWithError("invalid-time");
+        return "invalid-time";
     }
 
     if (!isSupportedEventTimezone(timezone)) {
-        redirectWithError("invalid-timezone");
+        return "invalid-timezone";
     }
     
-    if (
-        registrationDeadline &&
-        registrationDeadline > eventDate
-    ) {
-        redirectWithError("invalid-deadline");
+    if (!isEventCalendarDate(eventDate)) return "invalid-event-date";
+
+    if (!isValidRegistrationDeadline(registrationDeadline, eventDate)) {
+        return "invalid-deadline";
     }
 
     let capacity: number | null = null;
@@ -138,12 +133,12 @@ export async function createEvent(formData: FormData) {
             !Number.isInteger(capacity) ||
             capacity < 1
         ) {
-            redirectWithError("invalid-capacity");
+            return "invalid-capacity";
         }
     }
 
     if (!allSchools && selectedSchoolIds.length === 0) {
-        redirectWithError("missing-schools");
+        return "missing-schools";
     }
 
     if (!allSchools) {
@@ -158,7 +153,7 @@ export async function createEvent(formData: FormData) {
             (validSchools ?? []).length !==
                 selectedSchoolIds.length
         ) {
-            redirectWithError("invalid-schools");
+            return "invalid-schools";
         }
     }
 
@@ -167,21 +162,21 @@ export async function createEvent(formData: FormData) {
         agenda.length > 15000 ||
         additionalInstructions.length > 15000
     ) {
-        redirectWithError("event-content-too-long");
+        return "event-content-too-long";
     }
 
     if (
         contactEmail &&
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)
     ) {
-        redirectWithError("invalid-contact-email");
+        return "invalid-contact-email";
     }
 
     if (
         resourceUrl &&
         !/^https?:\/\//i.test(resourceUrl)
     ) {
-        redirectWithError("invalid-resource-url");
+        return "invalid-resource-url";
     }
 
     const status = intent === "open" ? "open" : "draft";
@@ -223,7 +218,7 @@ export async function createEvent(formData: FormData) {
             message: eventError?.message,
         });
 
-        redirectWithError("create-failed");
+        return "create-failed";
     }
 
     if (bannerFile) {
@@ -239,7 +234,7 @@ export async function createEvent(formData: FormData) {
                 .delete()
                 .eq("id", event.id);
             
-            redirectWithError(bannerUpload.error);
+            return bannerUpload.error;
         }
 
         const { error: bannerUpdateError} =
@@ -266,7 +261,7 @@ export async function createEvent(formData: FormData) {
                 .delete()
                 .eq("id", event.id);
             
-            redirectWithError("banner-upload-failed");
+            return "banner-upload-failed";
         }
     }
 
@@ -293,12 +288,12 @@ export async function createEvent(formData: FormData) {
                 .delete()
                 .eq("id", event.id);
             
-            redirectWithError("school-assignment-failed");
+            return "school-assignment-failed";
         }
     }
 
     revalidatePath("/events");
     revalidatePath("/teacher/events");
 
-    redirect(`/events?created=${status}`);
+    return { href: `/events?created=${status}` };
 }

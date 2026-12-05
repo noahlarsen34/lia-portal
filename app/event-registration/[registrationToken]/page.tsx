@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getEventLocalDate } from "@/utils/timezones";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { submitEventRegistration } from "./actions";
@@ -55,6 +56,7 @@ export default async function EventRegistrationPage({
                 location_name,
                 address,
                 registration_deadline,
+                timezone,
                 capacity,
                 status,
                 all_schools
@@ -244,7 +246,9 @@ export default async function EventRegistrationPage({
         );
     }
 
-    const unavailable = event.status !== "open";
+    const today = getEventLocalDate(event.timezone);
+    const unavailable = event.status !== "open" || event.event_date < today ||
+        Boolean(event.registration_deadline && event.registration_deadline < today);
 
     return (
         <main className="min-h-screen bg-[#fbf7f7] px-4 py-10">

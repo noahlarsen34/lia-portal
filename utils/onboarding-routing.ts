@@ -4,6 +4,23 @@ export type OnboardingRpm = {
     calendarUrl: string;
 };
 
+const DULCE: OnboardingRpm = {
+  name: "Dulce Carias",
+  email: "dulce@latinosinaction.org",
+  calendarUrl: "https://calendar.app.google/jPaXu1edD1Lhitfq8",
+};
+
+const DULCE_STATES = new Set([
+  "Arizona",
+  "Colorado",
+  "Connecticut",
+  "New Mexico",
+  "New York",
+  "Oregon",
+  "Tennessee",
+  "Washington",
+]);
+
 const BRAYAN: OnboardingRpm = {
     name: "Brayan Zuniga",
     email: "brayan@latinosinaction.org",
@@ -26,6 +43,13 @@ export function getOnboardingRpm(
   state: string,
   region: string | null,
 ): OnboardingRpm {
+  if (
+    DULCE_STATES.has(state) ||
+    (state === "Florida" && (region === "North" || region === "Central"))
+  ) {
+    return DULCE;
+  }
+
   if (
     state === "Utah" &&
     region === "North"
@@ -50,25 +74,12 @@ export function getOnboardingRpm(
   if (
     state === "Florida" ||
     state === "Utah" ||
-    state === "Idaho" ||
-    state === "Connecticut"
+    state === "Idaho"
   ) {
     return BRAYAN;
   }
 
   if (
-    state === "Colorado" ||
-    state === "Arizona" ||
-    state === "New York" ||
-    state === "Tennessee"
-  ) {
-    return ARTHUR;
-  }
-
-  if (
-    state === "New Mexico" ||
-    state === "Washington" ||
-    state === "Oregon" ||
     state === "Illinois" ||
     state === "Iowa"
   ) {

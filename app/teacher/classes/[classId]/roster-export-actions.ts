@@ -1,6 +1,7 @@
 "use server";
 
 import { google } from "googleapis";
+import { shareExportedSheet } from "@/utils/share-exported-sheet";
 import { requireClassViewer } from "@/utils/role-guards";
 import { formatStudentTier } from "@/utils/student-tier";
 import { getClassAccess } from "@/utils/class-access";
@@ -199,33 +200,7 @@ export async function exportRosterToGoogleSheet(classId: string) {
         },
     });
 
-    const shareWithExporter = (sendNotificationEmail: boolean) =>
-        drive.permissions.create({
-            fileId: spreadsheetId,
-            requestBody: {
-                type: "user",
-                role: "writer",
-                emailAddress: exporterEmail,
-            },
-            sendNotificationEmail,
-            supportsAllDrives: true,
-        });
-
-    try {
-        await shareWithExporter(false);
-    } catch (error) {
-        const message =
-            error instanceof Error ? error.message : String(error);
-        const requiresInvitation =
-            message.includes("no Google account associated") ||
-            message.includes('check the "Notify people" box');
-
-        if (!requiresInvitation) {
-            throw error;
-        }
-
-        await shareWithExporter(true);
-    }
+    await shareExportedSheet(drive, spreadsheetId, exporterEmail);
 
     return {
         spreadsheetId,

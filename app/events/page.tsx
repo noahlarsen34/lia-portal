@@ -9,9 +9,11 @@ import {
     ArchiveRestore,
 } from "lucide-react";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
-import { requireStaff } from "@/utils/role-guards";
+import { EVENT_TYPE_OPTIONS, loadStaffEvents } from "./staff-events";
 import { setEventStatus } from "./actions";
 import { ArchiveEventButton } from "./archive-event-button";
+import { EventFilters } from "./event-filters";
+
 
 type EventPageProps = {
     searchParams: Promise<{
@@ -20,6 +22,9 @@ type EventPageProps = {
         statusUpdated?: string;
         archived?: string;
         view?: string;
+        rpm?: string;
+        type?: string;
+        query?: string;
         error?: string;
     }>;
 };
@@ -62,48 +67,21 @@ export default async function EventsPage({
         statusUpdated,
         archived,
         view,
+        rpm,
+        type,
+        query,
         error: actionError, 
     } = await searchParams;
-    const { supabase, profile } = await requireStaff();
-
-    const selectedView =
-        view === "archived" || view === "all"
-            ? view
-            : "current";
-    
-    let eventsQuery = supabase
-        .from("lia_events")
-        .select(`
-                id,
-                name,
-                description,
-                event_date,
-                start_time,
-                end_time,
-                location_name,
-                address,
-                registration_deadline,
-                capacity,
-                status,
-                all_schools,
-                created_at  
-            `)
-        .order("event_date", { ascending: true })
-        .order("start_time", { ascending: true });
-
-    if (selectedView === "archived") {
-        eventsQuery = eventsQuery.eq("status", "archived");
-    } else if (selectedView === "current") {
-        eventsQuery = eventsQuery.neq("status", "archived")
-    }
-
-    const { data: events, error } = await eventsQuery;
-
-    if (error) {
-        throw new Error(
-            `Unable to load events: ${error.message}`,
-        );
-    }
+    const { events, profile, rpmOptions, selectedView, selectedRpm, selectedType, search } =
+        await loadStaffEvents({ view, rpm, type, query });
+    const eventListHref = (tab: string) => {
+        const params = new URLSearchParams();
+        if (tab !== "current") params.set("view", tab);
+        if (selectedRpm) params.set("rpm", selectedRpm);
+        if (selectedType) params.set("type", selectedType);
+        if (search) params.set("query", search);
+        return params.size ? `/events?${params}` : "/events";
+    };
 
     return (
         <main className="min-h-screen bg-[#f8f4f4] text-zinc-950">
@@ -175,7 +153,7 @@ export default async function EventsPage({
 
                     <div className="mt-6 flex flex-wrap gap-2">
                         <Link
-                            href="/events"
+                            href={eventListHref("current")}
                             className={
                                 selectedView === "current"
                                     ? "rounded-md bg-[#c8102e] px-4 py-2 text-sm font-semibold text-white"
@@ -186,7 +164,7 @@ export default async function EventsPage({
                         </Link>
 
                         <Link
-                            href="/events?view=archived"
+                            href={eventListHref("archived")}
                             className={
                                 selectedView === "archived"
                                     ? "rounded-md bg-[#c8102e] px-4 py-2 text-sm font-semibold text-white"
@@ -197,7 +175,7 @@ export default async function EventsPage({
                         </Link>
 
                         <Link
-                            href="/events/?view=all"
+                            href={eventListHref("all")}
                             className={
                                 selectedView === "all"
                                     ? "rounded-md bg-[#c8102e] px-4 py-2 text-sm font-semibold text-white"
@@ -207,6 +185,14 @@ export default async function EventsPage({
                             All Events
                         </Link>
                     </div>
+
+                    <EventFilters selectedRpm={selectedRpm} selectedType={selectedType} view={selectedView}
+                        typeOptions={EVENT_TYPE_OPTIONS} search={search} eventCount={events.length}>
+                        {profile.role === "rpm" ? <option value={profile.id}>My schools</option> : null}
+                        {rpmOptions.map((option) => (
+                            <option key={option.id} value={option.id}>{option.full_name || option.email}</option>
+                        ))}
+                    </EventFilters>
 
                     <section className="mt-3 overflow-hidden rounded-lg border border-zinc-200 bg-white shadow-sm">
                         <div className="border-b border-zinc-200 px-5 py-4">
@@ -372,7 +358,7 @@ export default async function EventsPage({
 
                             {(events ?? []).length === 0 ? (
                                 <div className="px-5 py-12 text-center text-sm text-zinc-500">
-                                    No events have been created yet.
+                                    {search || selectedRpm || selectedType ? "No events match these filters." : "No events in this view."}
                                 </div>
                             ) : null} 
                         </div>

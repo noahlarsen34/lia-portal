@@ -1,5 +1,7 @@
 "use server";
 
+import { getEventLocalDate } from "@/utils/timezones";
+
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/utils/supabase/admin";
 import {
@@ -223,6 +225,7 @@ export async function submitEventRegistration(
                 address,
                 status,
                 registration_deadline,
+                timezone,
                 all_schools 
             `,
         )
@@ -248,17 +251,12 @@ export async function submitEventRegistration(
         );
     }
 
-    if (event.registration_deadline) {
-        const deadline = new Date(
-            `${event.registration_deadline}T23:59:59-06:00`,
-        );
-
-        if (Date.now() > deadline.getTime()) {
-            errorRedirect(
-                registrationToken,
-                "The registration deadline for this event has passed.",
-            );
-        }
+    const today = getEventLocalDate(event.timezone);
+    if (event.registration_deadline && event.registration_deadline < today) {
+        errorRedirect(registrationToken, "The registration deadline for this event has passed.");
+    }
+    if (event.event_date < today) {
+        errorRedirect(registrationToken, "This event has already ended.");
     }
 
     if (!event.all_schools) {

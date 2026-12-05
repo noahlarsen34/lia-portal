@@ -1,3 +1,5 @@
+import { getEventLocalDate } from "@/utils/timezones";
+import { RegistrationExportButton } from "./registration-export-button";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -31,29 +33,6 @@ type TeacherEventPageProps = {
         preview?: string;
     }>;
 };
-
-function getMountainDate() {
-    const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Denver",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).formatToParts(new Date());
-
-    const year = parts.find(
-        (part) => part.type === "year",
-    )?.value;
-
-     const month = parts.find(
-        (part) => part.type === "month",
-    )?.value;
-
-    const day = parts.find(
-        (part) => part.type === "day",
-    )?.value;
-
-    return `${year}-${month}-${day}`;
-}
 
 function formatEventDate(value: string) {
     return new Intl.DateTimeFormat("en-US", {
@@ -125,8 +104,9 @@ function getEventStart(
 function getRegistrationStatus(
     eventDate: string,
     registrationDeadline: string | null,
+    timezone: string | null,
 ) {
-    const today = getMountainDate();
+    const today = getEventLocalDate(timezone);
 
     if (eventDate < today) {
         return {
@@ -411,10 +391,10 @@ export default async function TeacherEventPage({
 
     const registrationIsOpen =
         event.status === "open" &&
-        event.event_date >= getMountainDate() &&
+        event.event_date >= getEventLocalDate(event.timezone) &&
         (!event.registration_deadline ||
             event.registration_deadline >=
-                getMountainDate());
+                getEventLocalDate(event.timezone));
     
     
     const startTime = formatTime(event.start_time);
@@ -435,6 +415,7 @@ export default async function TeacherEventPage({
         getRegistrationStatus(
             event.event_date,
             event.registration_deadline,
+            event.timezone,
         );
 
     return (
@@ -869,6 +850,10 @@ export default async function TeacherEventPage({
                             : "students"}
                     </div>
                 </div>
+
+                {profile.role === "teacher" && registrations.length > 0 ? (
+                    <RegistrationExportButton eventId={event.id} />
+                ) : null}
 
                 {registrations.length === 0 ? (
                     <div className="px-6 py-14 text-center sm:px-8">

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { EventForm } from "@/app/events/event-form";
+import { getEventFormError } from "@/app/events/event-form-errors";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { requireAdmin } from "@/utils/role-guards";
 import { EVENT_TIMEZONES } from "@/utils/timezones";
@@ -11,49 +13,6 @@ type NewEventPageProps = {
     }>;
 };
 
-function getErrorMessage(error: string | undefined) {
-    switch (error) {
-        case "missing-fields":
-            return "Event name, date, and location are required.";
-        case "name-too-long":
-            return "The event name must be 200 characters or fewer.";
-        case "description-too-long":
-            return "The event description is too long.";
-        case "invalid-time":
-            return "The event end time must be after its start time.";
-        case "invalid-deadline":
-            return "The registration deadline cannot be after the event date.";
-        case "invalid-capacity":
-            return "Capacity must be a whole number greater than zero.";
-        case "missing-schools":
-            return "Select at least one eligible school or choose All Schools.";
-        case "invalid-schools":
-            return "One or more selected schools are not valid.";
-        case "school-assignment-failed":
-            return "The eligible schools could not be saved. Please try again.";
-        case "create-failed":
-            return "The event could not be created. Please try again.";
-        case "event-content-too-long":
-            return "Requirements, agenda, and additional instructions must each be 15,000 characters or fewer.";
-        case "invalid-contact-email":
-            return "Enter a valid event contact email address.";
-        case "invalid-resource-url":
-            return "The resource link must begin with http:// or https://.";
-        case "invalid-banner-type":
-            return "The banner must be a JPG, PNG, or WebP image.";
-        case "banner-too-large":
-            return "The banner image must be 5 MB or smaller.";
-        case "banner-upload-failed":
-            return "The banner image could not be uploaded. Please try again.";
-        case "invalid-event-type":
-            return "Select a valid event type.";
-        case "invalid-timezone":
-            return "Select a valid event timezone.";
-        default:
-            return null;
-    }
-}
-
 export default async function NewEventPage({
     searchParams,
 }: NewEventPageProps) {
@@ -63,7 +22,7 @@ export default async function NewEventPage({
     const { data: schools, error: schoolsError} =
         await supabase
             .from("schools")
-            .select("id, name, state, status")
+            .select("id, name, state, region, status")
             .eq("status", "active")
             .order("state")
             .order("name");
@@ -74,7 +33,7 @@ export default async function NewEventPage({
         );
     }
 
-    const errorMessage = getErrorMessage(error);
+    const errorMessage = getEventFormError(error);
 
     return (
         <main className="min-h-screen bg-[#f8f4f4] text-zinc-950">
@@ -113,10 +72,7 @@ export default async function NewEventPage({
                         </div>
                     ) : null}
 
-                <form
-                    action={createEvent}
-                    className="mt-6 space-y-6"
-                >
+                <EventForm saveAction={createEvent}>
                         <section className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm sm:p-6">
                             <h2 className="text-xl font-semibold">
                                 Event Details
@@ -475,7 +431,7 @@ export default async function NewEventPage({
                                 Create and Open Event
                             </button>
                         </div>
-                    </form>
+                    </EventForm>
                 </div>
             </section>
         </main>

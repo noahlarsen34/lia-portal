@@ -8,31 +8,8 @@ import {
 } from "lucide-react";
 import { requireTeacher } from "@/utils/role-guards";
 import { createAdminClient } from "@/utils/supabase/admin";
-import { EVENT_TIMEZONES } from "@/utils/timezones";
+import { EVENT_TIMEZONES, getEventLocalDate } from "@/utils/timezones";
 import Link from "next/link";
-
-function getMountainDate() {
-    const parts = new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Denver",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-    }).formatToParts(new Date());
-
-    const year = parts.find(
-        (part) => part.type === "year",
-    )?.value;
-
-    const month = parts.find(
-        (part) => part.type === "month",
-    )?.value;
-
-    const day = parts.find(
-        (part) => part.type === "day",
-    )?.value;
-
-    return `${year}-${month}-${day}`;
-}
 
 function formatEventDate(value: string) {
     return new Intl.DateTimeFormat("en-US", {
@@ -79,8 +56,9 @@ function getDirectionsUrl(
 function getRegistrationStatus(
     eventDate: string,
     registrationDeadline: string | null,
+    timezone: string | null,
 ) {
-    const today = getMountainDate();
+    const today = getEventLocalDate(timezone);
 
     if (eventDate < today) {
         return {
@@ -169,7 +147,7 @@ export default async function TeacherEventsPage() {
             `,
         )
         .eq("status", "open")
-        .gte("event_date", getMountainDate())
+        .gte("event_date", getEventLocalDate("Pacific/Honolulu"))
         .order("event_date", { ascending: true })
         .order("start_time", { ascending: true });
     
@@ -193,7 +171,7 @@ export default async function TeacherEventsPage() {
         }
     }
 
-    const { data: events, error: eventsError } =
+    const { data: eventRows, error: eventsError } =
         await eventsQuery;
     
     if (eventsError) {
@@ -201,6 +179,8 @@ export default async function TeacherEventsPage() {
             `Unable to load teacher events: ${eventsError.message}`,
         );
     }
+
+    const events = eventRows.filter((event) => event.event_date >= getEventLocalDate(event.timezone));
 
     return (
         <div className="mx-auto max-w-6xl">
@@ -260,6 +240,7 @@ export default async function TeacherEventsPage() {
                             getRegistrationStatus(
                                 event.event_date,
                                 event.registration_deadline,
+                                event.timezone,
                             );
                         
                         return (
