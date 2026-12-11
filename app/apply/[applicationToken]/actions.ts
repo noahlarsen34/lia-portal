@@ -189,14 +189,20 @@ export async function submitApplication(
     }
 
     if (email) {
-        const { data: existingApplication } = await supabase
+        const { data: existingApplication, error: lookupError } = await supabase
             .from("lia_class_applications")
             .select("id")
             .eq("lia_class_id", liaClass.id)
             .eq("email", email)
             .is("archived_at", null)
+            .or("status.is.null,status.neq.declined")
             .limit(1)
             .maybeSingle();
+
+        if (lookupError) {
+            console.error("Could not check for an existing class application", { code: lookupError.code });
+            redirect(`/apply/${applicationToken}?error=submit-failed`);
+        }
 
         if (existingApplication) {
             redirect(
