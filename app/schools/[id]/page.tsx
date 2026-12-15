@@ -25,6 +25,7 @@ type SchoolProfilePageProps = {
     searchParams: Promise<{
         error?: string;
         success?: string;
+        from?: string;
     }>;
 };
 
@@ -33,7 +34,9 @@ export default async function SchoolProfilePage({
     searchParams,
 }: SchoolProfilePageProps) {
     const {id} = await params;
-    const { error, success } = await searchParams;
+    const { error, success, from } = await searchParams;
+    const returnList = from === "documents" ? "Documents" :
+        from === "teachers" ? "Teachers" : from === "contacts" ? "Contacts" : "Schools";
     const supabase = await createClient();
 
     const {
@@ -289,10 +292,10 @@ export default async function SchoolProfilePage({
 
             <section className='min-h-screen px-4 py-6 sm:px-6 lg:ml-52 lg:px-8'>
                 <Link
-                href='/schools'
+                href={`/${returnList.toLowerCase()}`}
                 className='text-sm font-semibold text-[#c8102e] hover:text-[#a70d25]'
                 >
-                    Back to Schools
+                    Back to {returnList}
                 </Link>
                 <header className='mt-5 rounded-lg border border-red-100 bg-white p-4 shadow-sm sm:p-6'>
                     <div className='flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>

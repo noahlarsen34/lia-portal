@@ -1,7 +1,9 @@
 "use client";
 
+import { useStaffTableFilter } from "@/utils/staff-table-session";
+
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 export type LiaisonRow = {
     id: string;
@@ -13,8 +15,8 @@ export type LiaisonRow = {
 };
 
 export function LiaisonsTable({ liaisons }: { liaisons: LiaisonRow[] }) {
-    const [search, setSearch] = useState("");
-    const [status, setStatus] = useState("all");
+    const [search, setSearch] = useStaffTableFilter("liaisons:search", "");
+    const [status, setStatus] = useStaffTableFilter("liaisons:status", "all");
     const filtered = useMemo(() => {
         const query = search.trim().toLowerCase();
         return liaisons.filter((liaison) => {

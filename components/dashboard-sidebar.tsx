@@ -17,6 +17,7 @@ const adminLinks: DashboardLink[] = [
     { href: "/activity-log", label: "Activity Log" },
     { href: "/contacts", label: "Contacts" },
     { href: "/teachers", label: "Teachers" },
+    { href: "/students", label: "Students" },
     { href: "/liaisons", label: "District Liaisons" },
     { href: "/documents", label: "Documents" },
     { href: "/users", label: "Users" },
@@ -27,11 +28,12 @@ const rpmLinks: DashboardLink[] = [
     { href: "/activity-log", label: "Activity Log" },
     { href: "/contacts", label: "Contacts" },
     { href: "/teachers", label: "Teachers" },
+    { href: "/students", label: "Students" },
     { href: "/documents", label: "Documents" },
 ];
 
 
-export async function DashboardSidebar() {
+export async function DashboardSidebar({ activeHref }: { activeHref?: string } = {}) {
     const supabase = await createClient();
 
     const {
@@ -57,6 +59,7 @@ export async function DashboardSidebar() {
             links={links}
             displayName={displayName}
             roleLabel={roleLabel}
+            activeHref={activeHref}
         />
     );
 }

@@ -1,7 +1,8 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { requireTeacher } from "@/utils/role-guards";
+import { createAdminClient } from "@/utils/supabase/admin";
+import { parseRosterField } from "@/utils/roster-import";
 
 export async function createLiaClass(formData: FormData) {
     const { supabase, profile } = await requireTeacher();
@@ -45,7 +46,7 @@ export async function createLiaClass(formData: FormData) {
     ).trim();
 
     if (!name || !schoolYear) {
-        redirect("/teacher/classes/new?error=missing-fields");
+        return { error: "Class name and school year are required." };
     }
 
     const validScheduleTypes = new Set([
@@ -94,9 +95,7 @@ export async function createLiaClass(formData: FormData) {
         );
     
     if (scheduleIsInvalid) {
-        redirect(
-            "/teacher/classes/new?error=invalid-schedule",
-        );
+        return { error: "Check the class schedule. Start and end times and dates must be entered in valid pairs." };
     }
 
     const { data: teacher } = await supabase
@@ -105,11 +104,14 @@ export async function createLiaClass(formData: FormData) {
         .eq("profile_id", profile.id)
         .maybeSingle();
 
-    if (!teacher) {
-        redirect("/teacher/classes/new?error=teacher-not-linked");
+    if (!teacher?.school_id) {
+        return { error: "Your teacher account is not linked to a school record yet." };
     }
 
-    const { error } = await supabase.from("lia_classes").insert({
+    const roster = parseRosterField(formData.get("roster_import"));
+    if (roster.errors.length) return { error: "Review the roster and resolve any flagged rows, or remove the file before saving." };
+
+    const classDetails = {
         teacher_profile_id: profile.id,
         school_id: teacher.school_id,
         name,
@@ -129,11 +131,25 @@ export async function createLiaClass(formData: FormData) {
             scheduleType === "block" && blockDesignation
                 ? blockDesignation
                 : null,
-    });
+    };
 
-    if (error) {
-        redirect("/teacher/classes/new?error=create-failed");
+    if (roster.rows.length) {
+        if (profile.role !== "teacher") return { error: "Only teachers can import a roster." };
+        const { data, error } = await createAdminClient().rpc("import_class_roster", {
+            actor_id: profile.id, target_class_id: null, class_details: classDetails,
+            roster: roster.rows, preview: false,
+        });
+        if (error || !data?.classId) {
+            console.error("Could not create class with roster", { code: error?.code });
+            return { error: "Could not save the class and roster. Review the roster and try again." };
+        }
+        return { href: `/teacher/classes/${data.classId}` };
+    }
+
+    const { data: createdClass, error } = await supabase.from("lia_classes").insert(classDetails).select("id").single();
+    if (error || !createdClass) {
+        return { error: "Could not create the class. Please try again." };
     }
     
-    redirect("/teacher/classes");
+    return { href: `/teacher/classes/${createdClass.id}` };
 }

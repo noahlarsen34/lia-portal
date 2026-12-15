@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StaffListLink } from "@/components/staff-list-link";
 import { EventForm } from "@/app/events/event-form";
 import { getEventFormError } from "@/app/events/event-form-errors";
 import { notFound } from "next/navigation";
@@ -115,12 +116,12 @@ export default async function EditEventPage({
             <section className="min-h-screen px-4 py-6 sm:px-6 lg:ml-52 lg:px-8">
                 <div className="mx-auto max-w-4xl">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <Link
+<StaffListLink
                             href="/events"
                             className="text-sm font-semibold text-[#c8102e] hover:text-[#a70d25]"
                         >
                             Back to events
-                        </Link>
+                        </StaffListLink>
 
                         <Link
                             href={`/teacher/events/${event.id}?preview=1`}

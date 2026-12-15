@@ -1,5 +1,7 @@
 "use client";
 
+import { useStaffTableFilter } from "@/utils/staff-table-session";
+
 import { Download } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState} from "react";
@@ -16,7 +18,7 @@ type DistrictTableProps = {
 };
 
 export function DistrictsTable({ districts }: DistrictTableProps) {
-    const [search, setSearch] = useState("");
+    const [search, setSearch] = useStaffTableFilter("districts:search", "");
     const [isExporting, setIsExporting] = useState(false);
     const [exportUrl, setExportUrl] = useState("");
     const [exportError, setExportError] = useState("");

@@ -1,5 +1,7 @@
 "use client";
 
+import { useStaffTableFilter } from "@/utils/staff-table-session";
+
 import { Download } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -18,8 +20,8 @@ type UsersTableProps = {
 };
 
 export function UsersTable({ users }: UsersTableProps) {
-    const [search, setSearch] = useState("");
-    const [roleFilter, setRoleFilter] = useState("all");
+    const [search, setSearch] = useStaffTableFilter("users:search", "");
+    const [roleFilter, setRoleFilter] = useStaffTableFilter("users:roleFilter", "all");
     const [isExporting, setIsExporting] = useState(false);
     const [exportUrl, setExportUrl] = useState("");
     const [exportError, setExportError] = useState("");

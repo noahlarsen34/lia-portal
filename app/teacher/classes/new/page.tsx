@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { createLiaClass } from './actions';
+import { CreateClassForm } from "./create-class-form";
+import { RosterImport } from "../roster-import";
 import { requireTeacher } from "@/utils/role-guards";
 import { ClassScheduleFields } from "../class-schedule-fields";
 
@@ -66,7 +67,7 @@ export default async function NewTeacherClassPage({
                     </div>
                 ) : null}
 
-                <form action={createLiaClass} className="space-y-5">
+                <CreateClassForm>
                     <label className="block">
                         <span className="text-sm font-medium text-zinc-800">
                             Class Name
@@ -148,6 +149,8 @@ export default async function NewTeacherClassPage({
                         />
                     </label>
 
+                    <RosterImport />
+
                     <div className="flex flex-col-reverse gap-3 border-t border-zinc-100 pt-5 sm:flex-row sm:justify-end">
                         <Link
                             href='/teacher/classes'
@@ -163,7 +166,7 @@ export default async function NewTeacherClassPage({
                             Save Class
                         </button>
                     </div>
-                </form>
+                </CreateClassForm>
             </section>
         </div>
     );

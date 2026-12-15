@@ -278,10 +278,10 @@ export async function sendDistrictLiaisonInvitation(liaisonId: string) {
     if (!appUrl) redirect(`${returnPath}?error=configuration-error`);
 
     const isActivated = Boolean(liaison.activated_at);
-    const linkType = isActivated ? "magiclink" : "invite";
-    const { data: invitation, error: invitationError } =
-        await admin.auth.admin.generateLink({
-            type: linkType,
+    let linkType: "magiclink" | "invite" = isActivated ? "magiclink" : "invite";
+    const generateLink = (type: "magiclink" | "invite") =>
+        admin.auth.admin.generateLink({
+            type,
             email,
             options: {
                 redirectTo: `${appUrl}/activate-account`,
@@ -292,12 +292,24 @@ export async function sendDistrictLiaisonInvitation(liaisonId: string) {
                 },
             },
         });
+    let { data: invitation, error: invitationError } = await generateLink(linkType);
+
+    // A former teacher can still have an Auth account before their liaison record is activated.
+    if (linkType === "invite" && invitationError && (
+        invitationError.code === "email_exists" ||
+        invitationError.code === "user_already_exists" ||
+        /already (?:been )?registered|already exists/i.test(invitationError.message)
+    )) {
+        linkType = "magiclink";
+        ({ data: invitation, error: invitationError } = await generateLink(linkType));
+    }
 
     if (
         invitationError ||
         !invitation.user ||
         !invitation.properties.hashed_token
     ) {
+        console.error("Liaison access link generation failed", { liaisonId, linkType, code: invitationError?.code });
         redirect(`${returnPath}?error=invite-failed`);
     }
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { useStaffTableFilter } from "@/utils/staff-table-session";
+
 import { ChevronDown, Download, Search, SlidersHorizontal, X } from 'lucide-react';
 import Link from 'next/link';
 import type { ChangeEventHandler, ReactNode } from 'react';
@@ -69,17 +71,17 @@ function FilterSelect({
 }
 
 export function SchoolsTable({ schools }: SchoolsTableProps) {
-    const [search, setSearch] = useState("");
-    const [selectedState, setSelectedState] = useState("all");
-    const [selectedRegion, setSelectedRegion] = useState("all");
-    const [selectedStatus, setSelectedStatus] = useState("all");
-    const [selectedRpm, setSelectedRpm] = useState("all");
-    const [selectedMouStatus, setSelectedMouStatus] = useState("all");
-    const [selectedSchoolLevel, setSelectedSchoolLevel] = useState("all");
+    const [search, setSearch] = useStaffTableFilter("schools:search", "");
+    const [selectedState, setSelectedState] = useStaffTableFilter("schools:selectedState", "all");
+    const [selectedRegion, setSelectedRegion] = useStaffTableFilter("schools:selectedRegion", "all");
+    const [selectedStatus, setSelectedStatus] = useStaffTableFilter("schools:selectedStatus", "all");
+    const [selectedRpm, setSelectedRpm] = useStaffTableFilter("schools:selectedRpm", "all");
+    const [selectedMouStatus, setSelectedMouStatus] = useStaffTableFilter("schools:selectedMouStatus", "all");
+    const [selectedSchoolLevel, setSelectedSchoolLevel] = useStaffTableFilter("schools:selectedSchoolLevel", "all");
     const [isExporting, setIsExporting] = useState(false);
     const [exportUrl, setExportUrl] = useState("");
     const [exportError, setExportError] = useState("");
-    const [selectedSchoolType, setSelectedSchoolType] = useState("all");
+    const [selectedSchoolType, setSelectedSchoolType] = useStaffTableFilter("schools:selectedSchoolType", "all");
 
     const hasAddress = (address: string | null) => {
         return Boolean(address?.trim());

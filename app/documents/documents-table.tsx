@@ -1,5 +1,7 @@
 "use client";
 
+import { useStaffTableFilter } from "@/utils/staff-table-session";
+
 import { Download } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -24,10 +26,10 @@ type DocumentsTableProps = {
 };
 
 export function DocumentsTable({ documents, userRole }: DocumentsTableProps) {
-    const [search, setSearch] = useState("");
-    const [selectedType, setSelectedType] = useState("all");
-    const [selectedState, setSelectedState] = useState("all");
-    const [selectedRpm, setSelectedRpm] = useState("all");
+    const [search, setSearch] = useStaffTableFilter("documents:search", "");
+    const [selectedType, setSelectedType] = useStaffTableFilter("documents:selectedType", "all");
+    const [selectedState, setSelectedState] = useStaffTableFilter("documents:selectedState", "all");
+    const [selectedRpm, setSelectedRpm] = useStaffTableFilter("documents:selectedRpm", "all");
     const [isExporting, setIsExporting] = useState(false);
     const [exportUrl, setExportUrl] = useState("");
     const [exportError, setExportError] = useState("");
@@ -271,7 +273,7 @@ export function DocumentsTable({ documents, userRole }: DocumentsTableProps) {
                                 <td className="px-4 py-5">{document.documentType}</td>
                                 <td className="px-4 py-5">
                                     <Link
-                                        href={`/schools/${document.schoolId}`}
+                                        href={`/schools/${document.schoolId}?from=documents`}
                                         prefetch={false}
                                         className="font-semibold text-zinc-950 hover:text-[#c8102e]"
                                     >
@@ -359,7 +361,7 @@ export function DocumentsTable({ documents, userRole }: DocumentsTableProps) {
                             <div>
                                 <p className="text-xs uppercase text-zinc-500">School</p>
                                 <Link
-                                    href={`/schools/${document.schoolId}`}
+                                    href={`/schools/${document.schoolId}?from=documents`}
                                     prefetch={false}
                                     className="mt-1 block break-words font-semibold text-zinc-950 hover:text-[#c8102e] [overflow-wrap:anywhere]"
                                 >

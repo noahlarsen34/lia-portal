@@ -1,5 +1,7 @@
 "use client";
 
+import { useStaffTableFilter } from "@/utils/staff-table-session";
+
 import { Download } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -28,11 +30,11 @@ type ContactsTableProps = {
 };
 
 export function ContactsTable({ contacts, userRole }: ContactsTableProps) {
-    const [search, setSearch] = useState("");
-    const [selectedStatus, setSelectedStatus] = useState("all");
-    const [selectedState, setSelectedState] = useState("all");
-    const [selectedRpm, setSelectedRpm] = useState("all");
-    const [selectedRole, setSelectedRole] = useState("all");
+    const [search, setSearch] = useStaffTableFilter("contacts:search", "");
+    const [selectedStatus, setSelectedStatus] = useStaffTableFilter("contacts:selectedStatus", "all");
+    const [selectedState, setSelectedState] = useStaffTableFilter("contacts:selectedState", "all");
+    const [selectedRpm, setSelectedRpm] = useStaffTableFilter("contacts:selectedRpm", "all");
+    const [selectedRole, setSelectedRole] = useStaffTableFilter("contacts:selectedRole", "all");
     const [isExporting, setIsExporting] = useState(false);
     const [exportUrl, setExportUrl] = useState("");
     const [exportError, setExportError] = useState("");
@@ -303,7 +305,7 @@ export function ContactsTable({ contacts, userRole }: ContactsTableProps) {
                                 <td className="break-words px-4 py-5 font-semibold [overflow-wrap:anywhere]">
                                     {contact.schoolId ? (
                                         <Link
-                                            href={`/schools/${contact.schoolId}/contacts/${contact.id}`}
+                                            href={`/schools/${contact.schoolId}/contacts/${contact.id}?from=contacts`}
                                             prefetch={false}
                                             className="text-zinc-950 hover:text-[#c8102e]"
                                         >
@@ -352,7 +354,7 @@ export function ContactsTable({ contacts, userRole }: ContactsTableProps) {
                                 <td className="px-4 py-5">
                                     {contact.schoolId ? (
                                         <Link
-                                            href={`/schools/${contact.schoolId}`}
+                                            href={`/schools/${contact.schoolId}?from=contacts`}
                                             prefetch={false}
                                             className="font-semibold text-zinc-950 hover:text-[#c8102e]"
                                         >
@@ -403,7 +405,7 @@ export function ContactsTable({ contacts, userRole }: ContactsTableProps) {
                             <div className="min-w-0">
                                 {contact.schoolId ? (
                                     <Link
-                                        href={`/schools/${contact.schoolId}/contacts/${contact.id}`}
+                                        href={`/schools/${contact.schoolId}/contacts/${contact.id}?from=contacts`}
                                         prefetch={false}
                                         className="break-words text-base font-semibold text-zinc-950 hover:text-[#c8102e] [overflow-wrap:anywhere]"
                                     >
@@ -474,7 +476,7 @@ export function ContactsTable({ contacts, userRole }: ContactsTableProps) {
                                 <p className="text-xs uppercase text-zinc-500">School</p>
                                 {contact.schoolId ? (
                                 <Link
-                                    href={`/schools/${contact.schoolId}`}
+                                    href={`/schools/${contact.schoolId}?from=contacts`}
                                     prefetch={false}
                                         className="mt-1 block break-words font-semibold text-zinc-950 hover:text-[#c8102e] [overflow-wrap:anywhere]"
                                     >
@@ -505,7 +507,7 @@ export function ContactsTable({ contacts, userRole }: ContactsTableProps) {
                         <div className="mt-4 grid gap-2">
                             {contact.schoolId ? (
                                 <Link
-                                    href={`/schools/${contact.schoolId}/contacts/${contact.id}`}
+                                    href={`/schools/${contact.schoolId}/contacts/${contact.id}?from=contacts`}
                                     prefetch={false}
                                     className="inline-flex h-10 w-full items-center justify-center rounded-md bg-[#c8102e] px-4 text-sm font-semibold text-white hover:bg-[#a70d25]"
                                 >

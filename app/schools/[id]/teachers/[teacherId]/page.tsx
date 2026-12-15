@@ -10,6 +10,7 @@ type TeacherPageProps = {
         teacherId: string;
     }>;
     searchParams: Promise<{
+        from?: string;
         invite?: string;
     }>;
 };
@@ -70,7 +71,7 @@ function formatDeliveryDate(value: string | null) {
 
 export default async function TeacherPage({ params, searchParams, }: TeacherPageProps) {
     const { id, teacherId } = await params;
-    const { invite } = await searchParams;
+    const { invite, from } = await searchParams;
     const { supabase } = await requireStaff();
 
     const { data: school } = await supabase
@@ -152,15 +153,15 @@ export default async function TeacherPage({ params, searchParams, }: TeacherPage
     
     return (
         <main className='min-h-screen bg-[#f8f4f4] text-zinc-950'>
-            <DashboardSidebar />
+            <DashboardSidebar activeHref={from === "teachers" ? "/teachers" : undefined} />
 
             <section className='min-h-screen px-4 py-6 sm:px-6 lg:ml-52 lg:px-8'>
                 <div className='mx-auto w-full max-w-3xl'>
                     <Link
-                        href={`/schools/${school.id}`}
+                        href={from === "teachers" ? "/teachers" : `/schools/${school.id}`}
                         className='text-sm font-semibold text-[#c8102e] hover:text-[#a70d25]'
                     >
-                        Back to {school.name}
+                        {from === "teachers" ? "Back to Teachers" : `Back to ${school.name}`}
                     </Link>
 
                     {invite === "sent" || invite === "resent" || invite === "access-sent" ? (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StaffListLink } from "@/components/staff-list-link";
 import { notFound } from "next/navigation";
 import {
     ArrowLeft,
@@ -240,13 +241,13 @@ export default async function EventDetailPage({
 
             <section className="min-h-screen px-4 py-6 sm:px-6 lg:ml-52 lg:px-8">
                 <div className="mx-auto max-w-7xl">
-                    <Link
+<StaffListLink
                         href="/events"
                         className="inline-flex items-center gap-2 text-sm font-semibold text-[#c8102e] hover:underline"
                     >
                         <ArrowLeft className="h-4 w-4" />
                         All events
-                    </Link>
+                    </StaffListLink>
 
                     <header className="mt-5 flex flex-wrap items-start justify-between gap-4">
                         <div>

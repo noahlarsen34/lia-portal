@@ -8,6 +8,7 @@ import { toLeadershipOptionValue } from "@/utils/class-leadership-options";
 import { getClassAccess } from "@/utils/class-access";
 import { createAdminClient } from "@/utils/supabase/admin";
 import { ReadOnlyBanner } from "../read-only-banner";
+import { RosterImport } from "../../roster-import";
 import { TransferPanel } from "./transfer-panel";
 
 type StudentsPageProps = {
@@ -145,6 +146,9 @@ export default async function StudentsPage({
                 </div>
 
                 {!access.isPrimaryTeacher ? <ReadOnlyBanner role={access.role} /> : null}
+                {access.isPrimaryTeacher ? (
+                    <div className="mt-5"><RosterImport classId={classId} /></div>
+                ) : null}
 
                 {access.isPrimaryTeacher && liaClass.school_id ? (
                     <TransferPanel classId={classId} schoolId={liaClass.school_id} teacherId={profile.id} result={transfer} />

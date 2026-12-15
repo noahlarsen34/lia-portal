@@ -1,5 +1,7 @@
 "use client";
 
+import { useStaffTableFilter } from "@/utils/staff-table-session";
+
 import { Download } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from 'react';
@@ -54,17 +56,17 @@ const programLevelOptions = [
 ];
 
 export function TeachersTable({ teachers, userRole }: TeacherTableProps) {
-    const [search, setSearch] = useState("");
-    const [selectedStatus, setSelectedStatus] = useState("all");
-    const [selectedState, setSelectedState] = useState("all");
-    const [selectedRpm, setSelectedRpm] = useState("all");
-    const [selectedNewTeacher, setSelectedNewTeacher] = useState("all");
+    const [search, setSearch] = useStaffTableFilter("teachers:search", "");
+    const [selectedStatus, setSelectedStatus] = useStaffTableFilter("teachers:selectedStatus", "all");
+    const [selectedState, setSelectedState] = useStaffTableFilter("teachers:selectedState", "all");
+    const [selectedRpm, setSelectedRpm] = useStaffTableFilter("teachers:selectedRpm", "all");
+    const [selectedNewTeacher, setSelectedNewTeacher] = useStaffTableFilter("teachers:selectedNewTeacher", "all");
     const [isExporting, setIsExporting] = useState(false);
     const [exportUrl, setExportUrl] = useState("");
     const [exportError, setExportError] = useState("");
-    const [selectedPortalAccess, setSelectedPortalAccess] = useState("all");
-    const [selectedProgramLevel, setSelectedProgramLevel] = useState("all");
-    const [selectedReportingRole, setSelectedReportingRole] = useState("all");
+    const [selectedPortalAccess, setSelectedPortalAccess] = useStaffTableFilter("teachers:selectedPortalAccess", "all");
+    const [selectedProgramLevel, setSelectedProgramLevel] = useStaffTableFilter("teachers:selectedProgramLevel", "all");
+    const [selectedReportingRole, setSelectedReportingRole] = useStaffTableFilter("teachers:selectedReportingRole", "all");
 
     const isAdmin = userRole === "admin";
     const statusOptions = ["active", "inactive"];
@@ -416,7 +418,7 @@ export function TeachersTable({ teachers, userRole }: TeacherTableProps) {
                                 </td>
                                 <td className="px-4 py-5 font-semibold">
                                     <Link
-                                        href={`/schools/${teacher.schoolId}/teachers/${teacher.id}`}
+                                        href={`/schools/${teacher.schoolId}/teachers/${teacher.id}?from=teachers`}
                                         prefetch={false}
                                         className="text-zinc-950 hover:text-[#c8102e]"
                                     >
@@ -511,7 +513,7 @@ export function TeachersTable({ teachers, userRole }: TeacherTableProps) {
 
                                 <td className="px-4 py-5">
                                     <Link
-                                        href={`/schools/${teacher.schoolId}`}
+                                        href={`/schools/${teacher.schoolId}?from=teachers`}
                                         prefetch={false}
                                         className="font-semibold text-zinc-950 hover:text-[#c8102e]"
                                     >
@@ -537,7 +539,7 @@ export function TeachersTable({ teachers, userRole }: TeacherTableProps) {
                         <div className="flex min-w-0 flex-col gap-3">
                             <div className="min-w-0">
                                 <Link
-                                    href={`/schools/${teacher.schoolId}/teachers/${teacher.id}`}
+                                    href={`/schools/${teacher.schoolId}/teachers/${teacher.id}?from=teachers`}
                                     prefetch={false}
                                     className="break-words text-base font-semibold text-zinc-950 hover:text-[#c8102e] [overflow-wrap:anywhere]"
                                 >
@@ -626,7 +628,7 @@ export function TeachersTable({ teachers, userRole }: TeacherTableProps) {
                             <div>
                                 <p className="text-xs uppercase text-zinc-500">School</p>
                                 <Link
-                                    href={`/schools/${teacher.schoolId}`}
+                                    href={`/schools/${teacher.schoolId}?from=teachers`}
                                     prefetch={false}
                                     className="mt-1 block break-words font-semibold text-zinc-950 hover:text-[#c8102e] [overflow-wrap:anywhere]"
                                 >
@@ -650,7 +652,7 @@ export function TeachersTable({ teachers, userRole }: TeacherTableProps) {
                         </div>
 
                         <Link
-                            href={`/schools/${teacher.schoolId}/teachers/${teacher.id}`}
+                            href={`/schools/${teacher.schoolId}/teachers/${teacher.id}?from=teachers`}
                             prefetch={false}
                             className="mt-4 inline-flex h-10 w-full items-center justify-center rounded-md bg-[#c8102e] px-4 text-sm font-semibold text-white hover:bg-[#a70d25]"
                         >

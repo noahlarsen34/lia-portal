@@ -4,14 +4,16 @@ import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { createClient } from '@/utils/supabase/server';
 
 type ContactPageProps = {
+    searchParams: Promise<{ from?: string }>;
     params: Promise<{
         id:string;
         contactId: string;
     }>;
 };
 
-export default async function ContactPage({ params }: ContactPageProps) {
+export default async function ContactPage({ params, searchParams }: ContactPageProps) {
     const { id, contactId } = await params;
+    const { from } = await searchParams;
     const supabase = await createClient();
 
     const {
@@ -50,10 +52,10 @@ export default async function ContactPage({ params }: ContactPageProps) {
             <section className="min-h-screen px-4 py-6 sm:px-6 lg:ml-52 lg:px-8">
                 <div className="mx-auto w-full max-w-3xl">
                     <Link
-                        href={`/schools/${school.id}`}
+                        href={from === "contacts" ? "/contacts" : `/schools/${school.id}`}
                         className="text-sm font-semibold text-[#c8102e] hover:text-[#a70d25]"
                     >
-                        Back to {school.name}
+                        {from === "contacts" ? "Back to Contacts" : `Back to ${school.name}`}
                     </Link>
 
                     <section className="mt-6 rounded-lg border border-red-100 bg-white p-4 shadow-sm sm:p-6">

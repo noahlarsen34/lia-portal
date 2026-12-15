@@ -12,15 +12,18 @@
   "dependencies": {
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.106.2",
+    "@types/papaparse": "^5.5.2",
     "docx-preview": "^0.4.1",
     "googleapis": "^173.0.0",
     "lucide-react": "^1.20.0",
     "next": "^16.2.11",
+    "papaparse": "^5.7.1",
     "pdf-lib": "^1.17.1",
     "pizzip": "^3.3.0",
     "qrcode": "^1.5.4",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "read-excel-file": "^9.3.26",
     "resend": "^6.17.2"
   },
   "devDependencies": {

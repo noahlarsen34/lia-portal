@@ -12,6 +12,7 @@ import {
   Map,
   Menu,
   School,
+  BookOpen,
   UserRound,
   Users,
   X,
@@ -19,7 +20,9 @@ import {
   CalendarDays,
   Workflow,
 } from "lucide-react";
-import { useState } from "react";
+import { Suspense, useState } from "react";
+import { StaffListLink, StaffListMemory } from "./staff-list-link";
+import { clearStaffTableSession } from "@/utils/staff-table-session";
 import { signOut } from "@/app/login/actions";
 
 export type DashboardLink = {
@@ -28,6 +31,7 @@ export type DashboardLink = {
 };
 
 type DashboardSidebarClientProps = {
+  activeHref?: string;
   links: DashboardLink[];
   displayName: string;
   roleLabel: string;
@@ -42,6 +46,7 @@ const iconsByHref = {
   "/activity-log": ClipboardList,
   "/contacts": UserRound,
   "/teachers": GraduationCap,
+  "/students": BookOpen,
   "/liaisons": Users,
   "/documents": FileText,
   "/users": Users,
@@ -51,9 +56,11 @@ const iconsByHref = {
 function DashboardNav({
   links,
   onNavigate,
+  activeHref,
 }: {
   links: DashboardLink[];
   onNavigate?: () => void;
+  activeHref?: string;
 }) {
   const pathname = usePathname();
 
@@ -63,7 +70,7 @@ function DashboardNav({
         const Icon = iconsByHref[link.href as keyof typeof iconsByHref];
         const isCurrent =
           link.href !== "#" &&
-          (pathname === link.href || pathname.startsWith(`${link.href}/`));
+          (activeHref ? activeHref === link.href : pathname === link.href || pathname.startsWith(`${link.href}/`));
         const className = isCurrent
           ? "flex min-h-12 items-center gap-3 rounded-md bg-white px-3 py-3 text-base font-semibold text-[#b90f24] shadow-sm"
           : "flex min-h-12 items-center gap-3 rounded-md px-3 py-3 text-base font-semibold text-white/90 transition hover:bg-white/10";
@@ -77,15 +84,16 @@ function DashboardNav({
             {link.label}
           </span>
         ) : (
-          <Link
+          <StaffListLink
             key={link.label}
             href={link.href}
+            aria-current={isCurrent ? "location" : undefined}
             className={className}
             onClick={onNavigate}
           >
             {Icon ? <Icon className="h-5 w-5 shrink-0" aria-hidden="true" /> : null}
             <span>{link.label}</span>
-          </Link>
+          </StaffListLink>
         );
       })}
     </nav>
@@ -111,7 +119,7 @@ function UserCard({
 
 function LogoutButton() {
   return (
-    <form action={signOut} className="shrink-0 border-t border-white/20 pt-2">
+    <form action={signOut} onSubmit={clearStaffTableSession} className="shrink-0 border-t border-white/20 pt-2">
       <button
         type="submit"
         className="flex min-h-10 w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm font-semibold text-white/90 transition hover:bg-white/10"
@@ -127,11 +135,13 @@ export function DashboardSidebarClient({
   links,
   displayName,
   roleLabel,
+  activeHref,
 }: DashboardSidebarClientProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   return (
     <>
+      <Suspense fallback={null}><StaffListMemory /></Suspense>
       <header className="sticky top-0 z-40 border-b border-red-100 bg-white/95 px-4 py-3 shadow-sm backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3">
           <Link href="/dashboard" className="min-w-0">
@@ -181,7 +191,7 @@ export function DashboardSidebarClient({
         </Link>
 
         <div className="flex min-h-0 flex-1 flex-col gap-2 px-4 py-3">
-          <DashboardNav links={links} />
+          <DashboardNav links={links} activeHref={activeHref} />
           <LogoutButton />
           <div className="shrink-0">
             <UserCard displayName={displayName} roleLabel={roleLabel} />
@@ -229,7 +239,7 @@ export function DashboardSidebarClient({
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 py-4">
-          <DashboardNav links={links} onNavigate={() => setIsOpen(false)} />
+          <DashboardNav links={links} activeHref={activeHref} onNavigate={() => setIsOpen(false)} />
           <LogoutButton />
           <div className="shrink-0">
             <UserCard displayName={displayName} roleLabel={roleLabel} />

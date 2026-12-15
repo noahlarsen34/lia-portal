@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StaffListLink } from "@/components/staff-list-link";
 import { notFound } from "next/navigation";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { ONBOARDING_STAGE_LABELS } from "@/utils/onboarding-stages";
@@ -60,12 +61,12 @@ export default async function SubmissionPage({
 
             <section className="min-h-screen px-4 py-6 sm:px-6 lg:ml-52 lg:px-8">
                 <div className="mx-auto max-w-6xl">
-                    <Link
+<StaffListLink
                         href="/onboarding"
                         className="text-sm font-semibold text-[#c8102e] hover:text-[#a70d25]"
                     >
                         Back to onboarding
-                    </Link>
+                    </StaffListLink>
 
                     <div className="mt-5">
                         <p className="text-sm font-semibold uppercase tracking-wide text-[#c8102e]">

@@ -1,7 +1,9 @@
 "use client";
 
+import { useStaffTableFilter } from "@/utils/staff-table-session";
+
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 type ActivityRow = {
     id: string;
@@ -25,11 +27,11 @@ export function ActivityLogTable({
     activities,
     initialSchoolId = "all",
 }: ActivityLogTableProps) {
-    const [search, setSearch] = useState("");
-    const [selectedType, setSelectedType] = useState("all");
-    const [selectedState, setSelectedState] = useState("all");
-    const [selectedRpm, setSelectedRpm] = useState("all");
-    const [selectedSchoolId, setSelectedSchoolId] = useState(initialSchoolId);
+    const [search, setSearch] = useStaffTableFilter("activity-log:search", "");
+    const [selectedType, setSelectedType] = useStaffTableFilter("activity-log:selectedType", "all");
+    const [selectedState, setSelectedState] = useStaffTableFilter("activity-log:selectedState", "all");
+    const [selectedRpm, setSelectedRpm] = useStaffTableFilter("activity-log:selectedRpm", "all");
+    const [selectedSchoolId, setSelectedSchoolId] = useStaffTableFilter(`activity-log:school:${initialSchoolId}`, initialSchoolId);
 
     const typeOptions = useMemo(() => {
         return Array.from(new Set(activities.map((activity) => activity.type)))

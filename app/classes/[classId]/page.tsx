@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { StaffListLink } from "@/components/staff-list-link";
 import { notFound } from "next/navigation";
 import { DashboardSidebar } from "@/components/dashboard-sidebar";
 import { requireStaff } from "@/utils/role-guards";
@@ -314,12 +314,12 @@ export default async function StaffClassDetailsPage({
 
             <section className="min-h-screen px-4 py-6 sm:px-6 lg:ml-52 lg:px-8">
                 <div className="mx-auto max-w-7xl">
-                    <Link
-                        href={schoolProfileHref ?? "/classes"}
+<StaffListLink
+                        href={schoolProfileHref ?? (from === "students" ? "/students" : "/classes")}
                         className="text-sm font-semibold text-[#c8102e] hover:text-[#a70d25]"
                     >
-                        {schoolProfileHref ? "Back to School Profile" : "Back to classes"}
-                    </Link>
+                        {schoolProfileHref ? "Back to School Profile" : from === "students" ? "Back to Students" : "Back to classes"}
+                    </StaffListLink>
 
                     <header className="mt-5">
                         <p className="text-sm font-semibold uppercase tracking-wide text-[#c8102e]">
