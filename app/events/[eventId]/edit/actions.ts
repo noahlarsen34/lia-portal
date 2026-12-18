@@ -18,6 +18,7 @@ const EVENT_TYPES = new Set([
 
 export async function updateEvent(
     eventId: string,
+    originalRegistrationDeadline: string,
     formData: FormData,
 ) {
     const { supabase } = await requireAdmin();
@@ -62,9 +63,10 @@ export async function updateEvent(
     const address = String(
         formData.get("address") ?? "",
     ).trim();
-    const registrationDeadline = String(
-        formData.get("registration_deadline") ?? "",
-    );
+    const registrationDeadline = formData.get("registration_deadline");
+    const deadlineChanged =
+        typeof registrationDeadline === "string" &&
+        registrationDeadline !== originalRegistrationDeadline;
     const capacityValue = String(
         formData.get("capacity") ?? "",
     ).trim();
@@ -146,7 +148,7 @@ export async function updateEvent(
 
     if (!isEventCalendarDate(eventDate)) return "invalid-event-date";
 
-    if (!isValidRegistrationDeadline(registrationDeadline, eventDate)) {
+    if (deadlineChanged && !isValidRegistrationDeadline(registrationDeadline, eventDate)) {
         return "invalid-deadline";
     }
 
@@ -236,8 +238,9 @@ export async function updateEvent(
             timezone,
             location_name: locationName,
             address: address || null,
-            registration_deadline:
-                registrationDeadline || null,
+            ...(deadlineChanged && {
+                registration_deadline: registrationDeadline || null,
+            }),
             capacity,
             all_schools: allSchools,
             banner_image_url: bannerImageUrl,

@@ -47,6 +47,7 @@ const iconsByHref = {
   "/contacts": UserRound,
   "/teachers": GraduationCap,
   "/students": BookOpen,
+  "/curriculum": BookOpen,
   "/liaisons": Users,
   "/documents": FileText,
   "/users": Users,

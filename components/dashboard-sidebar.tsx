@@ -8,7 +8,8 @@ const sharedLinks: DashboardLink[] = [
     { href: '/dashboard', label: 'Home' },
     { href: '/schools', label: "Schools"},
     { href: "/onboarding", label: "School Onboarding" },
-    { href: "/announcements", label: "Announcements" }, 
+    { href: "/announcements", label: "Announcements" },
+    { href: "/curriculum", label: "Curriculum" },
 ];
 
 const adminLinks: DashboardLink[] = [

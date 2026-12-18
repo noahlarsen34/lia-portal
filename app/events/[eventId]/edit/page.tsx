@@ -99,13 +99,14 @@ export default async function EditEventPage({
     }
 
     const event = eventResult.data;
+    const registrationDeadline = event.registration_deadline?.slice(0, 10) ?? "";
     
     const selectedSchoolIds = (
         assignmentsResult.data ?? []
     ).map((assignment) => assignment.school_id);
 
     const updateCurrentEvent =
-        updateEvent.bind(null, event.id);
+        updateEvent.bind(null, event.id, registrationDeadline);
     
     const errorMessage = getEventFormError(error);
 
@@ -340,11 +341,9 @@ export default async function EditEventPage({
                                         </span>
 
                                         <input
-                                            name="registration-deadline"
+                                            name="registration_deadline"
                                             type="date"
-                                            defaultValue={
-                                                event.registration_deadline ?? ""
-                                            }
+                                            defaultValue={registrationDeadline}
                                             className="mt-2 w-full rounded-md border border-zinc-300 px-3 py-3 text-sm outline-none focus:border-[#c8102e] focus:ring-4 focus:ring-red-100"
                                         />
                                     </label>
