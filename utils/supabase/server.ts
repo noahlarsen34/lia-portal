@@ -1,7 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { assertDemoDatabaseConfiguration } from "@/utils/demo-mode";
 
 export async function createClient() {
+  assertDemoDatabaseConfiguration();
   const cookieStore = await cookies();
 
   return createServerClient(

@@ -1,3 +1,5 @@
+import { isDemoMode } from "@/utils/demo-mode";
+
 const WORDPRESS_BASE_URL = "https://program.latinosinaction.org/wp-json/wp/v2";
 
 export type WordPressContentType = "page" | "post";
@@ -38,6 +40,7 @@ export async function getWordPressContent(
     type: WordPressContentType,
     id: string | number,
 ): Promise<WordPressRenderedContent | null> {
+    if (isDemoMode()) return null;
     const idValue = String(id);
     const isNumericId = /^\d+$/.test(idValue);
 
@@ -78,6 +81,7 @@ export async function getWordPressContent(
 export async function getWordPressPostsByCategory(
     categoryId: number,
 ): Promise<WordPressRenderedContent[]> {
+    if (isDemoMode()) return [];
     const response = await fetch(
         `${WORDPRESS_BASE_URL}/posts?categories=${categoryId}&per_page=100&page=1`,
         {
@@ -97,6 +101,7 @@ export async function getWordPressPostsByCategory(
 export async function searchWordPress(
     query: string,
 ): Promise<WordPressSearchResult[]> {
+    if (isDemoMode()) return [];
     const searchParams = new URLSearchParams({
         search: query,
         per_page: "20",

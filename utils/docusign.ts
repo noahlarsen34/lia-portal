@@ -23,7 +23,8 @@ type CreateMouEnvelopeInput = {
 };
 
 export function isDocusignSendingEnabled() {
-  return process.env.DOCUSIGN_SENDING_ENABLED?.trim().toLowerCase() === "true";
+  return process.env.DEMO_MODE?.trim().toLowerCase() !== "true" &&
+    process.env.DOCUSIGN_SENDING_ENABLED?.trim().toLowerCase() === "true";
 }
 
 function base64Url(value: string | Buffer) {

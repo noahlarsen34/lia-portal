@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { isDemoMode } from "@/utils/demo-mode";
 
 const resendApiKey = process.env.RESEND_API_KEY;
 const fromEmail =
@@ -25,6 +26,10 @@ export async function sendEmail({
   attachments?: EmailAttachment[];
   idempotencyKey?: string;
 }) {
+  if (isDemoMode()) {
+    return { id: null, error: "Email is disabled in the portfolio demo." };
+  }
+
   if (!resendApiKey) {
     const error = "RESEND_API_KEY is not configured.";
     console.warn(error);
