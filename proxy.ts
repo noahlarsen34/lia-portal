@@ -22,6 +22,17 @@ export async function proxy(request: NextRequest) {
     if (path === "/demo" || path.startsWith("/demo/")) {
       return NextResponse.next();
     }
+    if (["/dashboard", "/schools", "/activity-log", "/users"].includes(path)) {
+      const url = request.nextUrl.clone();
+      url.pathname = path === "/activity-log" ? "/demo/activity" : `/demo${path}`;
+      return NextResponse.redirect(url);
+    }
+    const school = /^\/schools\/(sample-\d+)$/.exec(path);
+    if (school) {
+      const url = new URL("/demo/school", request.url);
+      url.searchParams.set("school", school[1]);
+      return NextResponse.redirect(url);
+    }
     return NextResponse.json({ error: "Unavailable in the portfolio demo." }, { status: 404 });
   }
 

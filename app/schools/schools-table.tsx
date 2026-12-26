@@ -27,6 +27,7 @@ type SchoolRow = {
 
 type SchoolsTableProps = {
     schools: SchoolRow[];
+    readOnly?: boolean;
 };
 
 type FilterSelectProps = {
@@ -70,7 +71,7 @@ function FilterSelect({
     );
 }
 
-export function SchoolsTable({ schools }: SchoolsTableProps) {
+export function SchoolsTable({ schools, readOnly }: SchoolsTableProps) {
     const [search, setSearch] = useStaffTableFilter("schools:search", "");
     const [selectedState, setSelectedState] = useStaffTableFilter("schools:selectedState", "all");
     const [selectedRegion, setSelectedRegion] = useStaffTableFilter("schools:selectedRegion", "all");
@@ -341,7 +342,7 @@ export function SchoolsTable({ schools }: SchoolsTableProps) {
                     Showing {filteredSchools.length} of {schools.length} school records
                 </p>
 
-                <button 
+                {!readOnly && <button
                     type='button'
                     onClick={exportSchoolsGoogleSheet}
                     disabled={filteredSchools.length === 0 || isExporting}
@@ -349,7 +350,7 @@ export function SchoolsTable({ schools }: SchoolsTableProps) {
                 >
                     <Download className='h-4 w-4' aria-hidden />
                     {isExporting ? "Exporting..." : "Google Sheet"}
-                </button>
+                </button>}
             </div>
 
             {exportUrl ? (

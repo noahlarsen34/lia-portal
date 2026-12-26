@@ -31,6 +31,7 @@ export type DashboardLink = {
 };
 
 type DashboardSidebarClientProps = {
+  exitHref?: string;
   activeHref?: string;
   links: DashboardLink[];
   displayName: string;
@@ -118,7 +119,15 @@ function UserCard({
   );
 }
 
-function LogoutButton() {
+function LogoutButton({ exitHref }: { exitHref?: string }) {
+  if (exitHref) {
+    return (
+      <Link href={exitHref} className="flex min-h-10 items-center gap-3 border-t border-white/20 px-3 py-2.5 text-sm font-semibold text-white hover:bg-white/10">
+        <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+        Exit Demo
+      </Link>
+    );
+  }
   return (
     <form action={signOut} onSubmit={clearStaffTableSession} className="shrink-0 border-t border-white/20 pt-2">
       <button
@@ -133,6 +142,7 @@ function LogoutButton() {
 }
 
 export function DashboardSidebarClient({
+  exitHref,
   links,
   displayName,
   roleLabel,
@@ -193,7 +203,7 @@ export function DashboardSidebarClient({
 
         <div className="flex min-h-0 flex-1 flex-col gap-2 px-4 py-3">
           <DashboardNav links={links} activeHref={activeHref} />
-          <LogoutButton />
+          <LogoutButton exitHref={exitHref} />
           <div className="shrink-0">
             <UserCard displayName={displayName} roleLabel={roleLabel} />
           </div>
@@ -241,7 +251,7 @@ export function DashboardSidebarClient({
 
         <div className="flex min-h-0 flex-1 flex-col gap-3 px-5 py-4">
           <DashboardNav links={links} activeHref={activeHref} onNavigate={() => setIsOpen(false)} />
-          <LogoutButton />
+          <LogoutButton exitHref={exitHref} />
           <div className="shrink-0">
             <UserCard displayName={displayName} roleLabel={roleLabel} />
           </div>

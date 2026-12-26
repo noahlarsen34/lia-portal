@@ -17,9 +17,10 @@ type UserRow = {
 
 type UsersTableProps = {
     users: UserRow[];
+    readOnly?: boolean;
 };
 
-export function UsersTable({ users }: UsersTableProps) {
+export function UsersTable({ users, readOnly }: UsersTableProps) {
     const [search, setSearch] = useStaffTableFilter("users:search", "");
     const [roleFilter, setRoleFilter] = useStaffTableFilter("users:roleFilter", "all");
     const [isExporting, setIsExporting] = useState(false);
@@ -88,7 +89,7 @@ export function UsersTable({ users }: UsersTableProps) {
                         {filteredUsers.length} of {users.length}
                     </p>
                     
-                    <button
+                    {!readOnly && <button
                         type="button"
                         onClick={exportUsersGoogleSheet}
                         disabled={isExporting || filteredUsers.length === 0}
@@ -96,7 +97,7 @@ export function UsersTable({ users }: UsersTableProps) {
                     >
                         <Download className="h-4 w-4" aria-hidden />
                         {isExporting ? "Exporting..." : "Google Sheet"}
-                    </button>
+                    </button>}
                 </div>
             </div>
 
@@ -154,7 +155,7 @@ export function UsersTable({ users }: UsersTableProps) {
                             >
                                 <td className="break-words px-4 py-4 font-semibold [overflow-wrap:anywhere]">{user.name}</td>
                                 <td className="break-words px-4 py-4 text-zinc-600 [overflow-wrap:anywhere]">
-                                    {isMailableEmail(user.email) ? (
+                                    {!readOnly && isMailableEmail(user.email) ? (
                                         <a
                                             href={`mailto:${user.email}`}
                                             className="hover:text-[#c8102e] hover:underline"
@@ -174,13 +175,13 @@ export function UsersTable({ users }: UsersTableProps) {
                                     {user.assignedSchools}
                                 </td>
                                 <td className="px-4 py-4 text-right">
-                                    <Link
+                                    {!readOnly && <Link
                                         href={`/users/${user.id}`}
                                         prefetch={false}
                                         className="inline-flex h-8 items-center rounded-md border border-zinc-200 bg-white px-3 text-xs font-semibold text-zinc-700 hover:bg-red-50 hover:text-[#c8102e]"
                                     >
                                         View
-                                    </Link>
+                                    </Link>}
                                 </td>
                             </tr>
                         ))}
