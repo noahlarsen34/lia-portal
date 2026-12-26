@@ -3,8 +3,9 @@ import { cookies } from "next/headers";
 import { assertDemoDatabaseConfiguration } from "@/utils/demo-mode";
 
 export async function createClient() {
-  assertDemoDatabaseConfiguration();
   const cookieStore = await cookies();
+  // Let Next.js defer this request-bound client during prerendering.
+  assertDemoDatabaseConfiguration();
 
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
